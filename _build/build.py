@@ -89,6 +89,17 @@ def offer_btn(cls, slug=None):
         return f'<a class="{cls}" href="{MASSAGE_BOOK}" target="_blank" rel="noopener">{E(MASSAGE_BOOK_LABEL)}</a>'
     return f'<a class="{cls}" href="{U(CTA_HREF)}">{CTA_LABEL}</a>'
 
+# Client bio for the massage page only. Sits in the prose band, after "What does a session involve?".
+SARAH_HEADING='Meet Sarah Marquardt, LMT'
+SARAH_PARAS=[
+ 'Sarah Marquardt is a Licensed Massage Therapist who works out of our Oregon office under her own practice, Science of Massage & Bodywork. She graduated at the top of her class from the East-West Healing Arts Institute in Madison, where she studied both Western and Eastern massage methods. Anatomy is her passion, and she loves helping people understand how their bodies work.',
+ 'Every session is tailored to you and to what your body needs that day. She offers Swedish relaxation, hot stone massage, and deep tissue and trigger point work. Acupressure, body gua sha and body cupping are free add-ons when they fit your goals.',
+ 'Her goal is to help you feel better now and prevent future discomfort through movement, education and self-care. She sees clients Tuesday through Saturday in the same suite as Kratz Family Chiropractic.',
+]
+def sarah_meet_html():
+    paras=''.join(f'<p>{E(p)}</p>' for p in SARAH_PARAS)
+    return f'<h2 class="h2" id="{slugify(SARAH_HEADING)}">{E(SARAH_HEADING)}</h2>{paras}<p class="btn-row">{offer_btn("btn btn--ghost", "massage-therapy")}</p>'
+
 HOME_SERVICES=['chiropractic','pediatric','prenatal','wellness-care','massage-therapy','nutrition']  # original homepage set; supplementation stays on /services/ and in the nav
 # Testimonials and bio: word for word from Dr. Kratz (double spaces and missing periods kept). Never edit.
 TESTIMONIALS=[
@@ -150,6 +161,8 @@ R(r'every plan and every (\w+) is different',r'every \1 is different',regex=True
 R('We cannot promise a specific outcome, what your insurance will cover, or how a claim will be decided; that sits with your insurer and your attorney if you have one.','We cannot promise a specific outcome or how a claim will be decided.',[CON['whiplash']])
 R('We cannot promise a specific outcome, or what any insurer will cover and how they will decide it; that sits with them and, if you have one, your attorney.','We cannot promise a specific outcome or how a claim will be decided.',[CON['work-injury']])
 R('Wellness visits are usually out of pocket, and we tell you the numbers before anything begins.','We tell you the numbers before anything begins.',[SVC['wellness-care']])
+# Massage intro only: one therapist. Do not change the benefits line or the FAQ.
+R('it is done by licensed massage therapists and used alongside','it is done by a licensed massage therapist and used alongside',[SVC['massage-therapy']])
 R('Coverage varies a lot by plan, so we go over the numbers with you up front.',INS+' We go over the numbers with you up front.',[FAQG])
 INS_RE=re.compile(r'insur|plan\b|cover|workers|\bbill',re.I)
 for D in (SVC,CON):
@@ -414,7 +427,9 @@ def catalog_page(kind,slug,d):
 <p class="btn-row">{call_btn('btn btn--primary', slug)} {offer_btn('btn btn--ghost', slug)}</p></div>
 <div class="hero-shot" style="margin:0">{f'<img src="{U("/assets/"+img)}" alt="{E(sub(hero.get("alt","")))}" width="1400" height="933">' if img else ''}</div>
 </div></div></section>'''
-    out+=f'<section class="band band--paper"><div class="wrap"><div class="prose prose--wide">{blocks(d["blocks"])}</div></div></section>'
+    prose=blocks(d["blocks"])
+    if slug=='massage-therapy': prose+=sarah_meet_html()
+    out+=f'<section class="band band--paper"><div class="wrap"><div class="prose prose--wide">{prose}</div></div></section>'
     if d.get('benefits'):
         out+='<section class="band band--mint"><div class="wrap"><h2>What you can expect here</h2><div class="benefits">'+''.join(f'<div class="benefit"><h3>{E(sub(b["title"]))}</h3><p>{E(sub(b["text"]))}</p></div>' for b in d['benefits'])+'</div></div></section>'
     if d.get('process'):
