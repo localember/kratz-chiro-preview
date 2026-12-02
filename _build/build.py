@@ -64,6 +64,30 @@ SPECIAL_NAME='$87 New Patient Special'
 CTA_LABEL=SPECIAL_NAME  # most buttons and links
 CTA_CLAIM='Claim $87 New Patient Special'  # homepage hero only
 CTA_HREF='/request-appointment/'
+
+# Massage page body buttons only (KFC-2026-12-02). Header, footer chrome, and every other page
+# stay on the office number and the $87 special. The phone bar on this page follows the body buttons.
+MASSAGE_TEL='+16085886170'
+MASSAGE_PHONE='(608) 588-6170'
+MASSAGE_BOOK='https://sites.google.com/scienceofmassageandbodywork.com/somab?usp=sharing'
+MASSAGE_BOOK_LABEL='Book With Science of Massage & Bodywork'
+
+def _massage(slug):
+    return slug=='massage-therapy'
+
+def call_btn(cls, slug=None, label=None):
+    if _massage(slug):
+        lab = MASSAGE_PHONE if label is None else label
+        return f'<a class="{cls}" href="tel:{MASSAGE_TEL}">{E(f"Call {lab}" if label is None else lab)}</a>'
+    lab = B['phone'] if label is None else label
+    shown = f'Call {lab}' if label is None else lab
+    return f'<a class="{cls}" href="tel:{B["tel"]}">{shown}</a>'
+
+def offer_btn(cls, slug=None):
+    if _massage(slug):
+        return f'<a class="{cls}" href="{MASSAGE_BOOK}" target="_blank" rel="noopener">{E(MASSAGE_BOOK_LABEL)}</a>'
+    return f'<a class="{cls}" href="{U(CTA_HREF)}">{CTA_LABEL}</a>'
+
 HOME_SERVICES=['chiropractic','pediatric','prenatal','wellness-care','massage-therapy','nutrition']  # original homepage set; supplementation stays on /services/ and in the nav
 # Testimonials and bio: word for word from Dr. Kratz (double spaces and missing periods kept). Never edit.
 TESTIMONIALS=[
@@ -231,7 +255,7 @@ def header(cur):
 FB_SVG='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>'
 def hours_list():
     return '<ul class="hours">'+''.join(f'<li><span>{d[0]}</span><span>{hours_txt(d)}</span></li>' for d in HOURS)+'</ul>'
-def footer():
+def footer(slug=None):
     yr=datetime.date.today().year
     legal=[('privacy-policy','Privacy Policy'),('terms-of-service','Terms of Service'),('healthcare-disclaimer','Healthcare Disclaimer'),('hipaa-privacy-practices','HIPAA Notice'),('good-faith-estimate','Good Faith Estimate'),('accessibility-statement','Accessibility'),('anti-discrimination','Anti-Discrimination')]
     return f'''</main>
@@ -250,7 +274,7 @@ def footer():
   <nav class="legal-nav" aria-label="Legal">{''.join(f'<a href="{U("/"+s+"/")}">{t}</a>' for s,t in legal)}</nav>
   <p class="copy">&copy; {yr} Kratz Family Chiropractic. Gonstead chiropractor in Oregon, WI.{'' if LIVE else ' Design preview by Grow Gonstead.'}</p>
 </div></footer>
-<div class="mobile-bar"><a class="btn btn--primary" href="{U('/request-appointment/')}">{CTA_LABEL}</a><a class="btn btn--ghost" href="tel:{B['tel']}">Call</a></div>
+<div class="mobile-bar">{offer_btn('btn btn--primary', slug)}{call_btn('btn btn--ghost', slug, 'Call')}</div>
 <script src="{U('/assets/site.js')}" defer></script>
 </body></html>
 '''
@@ -324,9 +348,10 @@ def blocks(bl):
 def faq_html(faqs,heading='Common questions'):
     if not faqs: return ''
     return f'<section class="band band--mist"><div class="wrap"><h2>{E(sub(heading))}</h2><div class="faq prose prose--wide">'+''.join(f'<details><summary>{E(sub(f["q"]))}</summary><p>{E(sub(f["a"]))}</p></details>' for f in faqs)+'</div></div></section>'
-def cta_band(h='Ready to come in?',s=None):
+def cta_band(h='Ready to come in?',s=None,slug=None):
     s=s or f'Call the office to book a first visit with {B["doc_short"]} in Oregon, or send a request and we will call you back.'
-    return f'''<section class="band band--forest cta-band"><div class="wrap"><h2>{E(sub(h))}</h2><p>{E(sub(s))}</p><p class="btn-row" style="justify-content:center"><a class="btn btn--white" href="tel:{B['tel']}">Call {B['phone']}</a> <a class="btn btn--ghost" href="{U('/request-appointment/')}">{CTA_LABEL}</a></p></div></section>'''
+    buttons=call_btn('btn btn--white', slug)+' '+offer_btn('btn btn--ghost', slug)
+    return f'''<section class="band band--forest cta-band"><div class="wrap"><h2>{E(sub(h))}</h2><p>{E(sub(s))}</p><p class="btn-row" style="justify-content:center">{buttons}</p></div></section>'''
 def related_html(rel):
     if not rel: return ''
     cards=[]
@@ -384,7 +409,7 @@ def catalog_page(kind,slug,d):
     out=head(title,desc,path,schema,img or 'images/dr-kratz-portrait.jpg')+header(path)+crumbs_html(trail)
     out+=f'''<section class="page-hero"><div class="wrap"><div class="split">
 <div><p class="eyebrow">{E(sub(hero.get('eyebrow','')))}</p><h1>{E(h1)}</h1><p class="lead">{E(sub_)}</p>{offer_html() if slug=='first-visit' else ''}
-<p class="btn-row"><a class="btn btn--primary" href="tel:{B['tel']}">Call {B['phone']}</a> <a class="btn btn--ghost" href="{U('/request-appointment/')}">{CTA_LABEL}</a></p></div>
+<p class="btn-row">{call_btn('btn btn--primary', slug)} {offer_btn('btn btn--ghost', slug)}</p></div>
 <div class="hero-shot" style="margin:0">{f'<img src="{U("/assets/"+img)}" alt="{E(sub(hero.get("alt","")))}" width="1400" height="933">' if img else ''}</div>
 </div></div></section>'''
     out+=f'<section class="band band--paper"><div class="wrap"><div class="prose prose--wide">{blocks(d["blocks"])}</div></div></section>'
@@ -395,8 +420,8 @@ def catalog_page(kind,slug,d):
     out+=faq_html(d.get('faqs'),d.get('faq_heading','Common questions'))
     out+=related_html(d.get('related'))
     cta=d.get('cta') or {}
-    out+=cta_band(cta.get('heading','Ready to come in?'),None)
-    out+=footer()
+    out+=cta_band(cta.get('heading','Ready to come in?'),None,slug)
+    out+=footer(slug)
     write(path,out); PAGES[path]=(title,desc)
 
 # ---------- home ----------
