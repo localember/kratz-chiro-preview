@@ -65,8 +65,9 @@ CTA_LABEL=SPECIAL_NAME  # most buttons and links
 CTA_CLAIM='Claim $87 New Patient Special'  # homepage hero only
 CTA_HREF='/request-appointment/'
 
-# Massage page body buttons only (KFC-2026-12-02). Header, footer chrome, and every other page
-# stay on the office number and the $87 special. The phone bar on this page follows the body buttons.
+# Massage page hero and phone bar only (KFC-2026-12-02, narrowed the same day).
+# The closing dark band, header, footer chrome, and every other page stay on the office
+# number and the $87 special.
 MASSAGE_TEL='+16085886170'
 MASSAGE_PHONE='(608) 588-6170'
 MASSAGE_BOOK='https://sites.google.com/scienceofmassageandbodywork.com/somab?usp=sharing'
@@ -350,7 +351,8 @@ def faq_html(faqs,heading='Common questions'):
     return f'<section class="band band--mist"><div class="wrap"><h2>{E(sub(heading))}</h2><div class="faq prose prose--wide">'+''.join(f'<details><summary>{E(sub(f["q"]))}</summary><p>{E(sub(f["a"]))}</p></details>' for f in faqs)+'</div></div></section>'
 def cta_band(h='Ready to come in?',s=None,slug=None):
     s=s or f'Call the office to book a first visit with {B["doc_short"]} in Oregon, or send a request and we will call you back.'
-    buttons=call_btn('btn btn--white', slug)+' '+offer_btn('btn btn--ghost', slug)
+    # slug is unused on purpose: the closing band never follows the massage override.
+    buttons=call_btn('btn btn--white')+' '+offer_btn('btn btn--ghost')
     return f'''<section class="band band--forest cta-band"><div class="wrap"><h2>{E(sub(h))}</h2><p>{E(sub(s))}</p><p class="btn-row" style="justify-content:center">{buttons}</p></div></section>'''
 def related_html(rel):
     if not rel: return ''
